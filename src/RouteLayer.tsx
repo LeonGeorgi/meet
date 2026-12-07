@@ -1,9 +1,9 @@
 import { CircleMarker, Polyline, Tooltip } from 'react-leaflet';
 import type { Route } from './routing';
 
-type RouteLayerProps = { route: Route; color: string; weight: number; direction: 'left' | 'right' };
+type RouteLayerProps = { route: Route; color: string; weight: number; direction: 'left' | 'right'; labelOffset: number };
 
-export function RouteLayer({ route, color, weight, direction }: RouteLayerProps) {
+export function RouteLayer({ route, color, weight, direction, labelOffset }: RouteLayerProps) {
   const opposite = direction === 'left' ? 'right' : 'left';
   return (
     <>
@@ -14,8 +14,8 @@ export function RouteLayer({ route, color, weight, direction }: RouteLayerProps)
         return (
           <CircleMarker key={index} center={stop} radius={4} interactive={false}
             pathOptions={{ color, weight: 2, fillColor: 'white', fillOpacity: 1 }}>
-            <Tooltip key={labelDirection} pane="tooltipPane" permanent direction={labelDirection}
-              offset={[0, direction === 'left' ? -6 : 6]}>
+            <Tooltip key={`${labelDirection}-${labelOffset}`} pane="tooltipPane" permanent direction={labelDirection}
+              offset={[0, labelOffset]}>
               <span style={{ color }}>{stop.name}</span>
             </Tooltip>
           </CircleMarker>

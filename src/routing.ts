@@ -6,19 +6,6 @@ export type { Position } from './model.ts';
 export type TravelTime = (destination: Position) => number;
 export type RouteStop = Position & { name: string };
 export type Route = { minutes: number; network: Position[]; walking: Position[][]; stops: RouteStop[] };
-type Arrival = Position & { time: number };
-
-export function minimumMeetingTime(first: Arrival[], second: Arrival[]) {
-  let minimum = walkingTime(first[0], second[0]) / 2;
-  for (const a of first) {
-    if (a.time >= minimum) continue;
-    for (const b of second) {
-      if (b.time >= minimum) continue;
-      minimum = Math.min(minimum, Math.max(a.time, b.time, (a.time + b.time + walkingTime(a, b)) / 2));
-    }
-  }
-  return minimum;
-}
 
 export type Graph = {
   n: number;
@@ -28,6 +15,35 @@ export type Graph = {
   weights: number[];
   stations: [name: string, longitude: number, latitude: number, node: number, line: string][];
 };
+
+export function minimumMeetingTime(graph: Graph, origins: Position[], times: TravelTime[]) {
+  if (origins.length === 1) return 0;
+  const center = {
+    lat: origins.reduce((sum, origin) => sum + origin.lat, 0) / origins.length,
+    lng: origins.reduce((sum, origin) => sum + origin.lng, 0) / origins.length,
+  };
+  let best = center;
+  let minimum = Infinity;
+  function sample(position: Position) {
+    let latest = 0;
+    for (const time of times) {
+      latest = Math.max(latest, time(position));
+      if (latest >= minimum) return;
+    }
+    minimum = latest;
+    best = position;
+  }
+  sample(center);
+  for (const [, lng, lat] of graph.stations) sample({ lat, lng });
+  const span = Math.max(...origins.map((origin) => Math.max(Math.abs(origin.lat - center.lat), Math.abs(origin.lng - center.lng))));
+  for (let step = span; step > 0.0001; step /= 2) {
+    const anchor = best;
+    for (const lat of [-step, 0, step]) {
+      for (const lng of [-step, 0, step]) sample({ lat: anchor.lat + lat, lng: anchor.lng + lng });
+    }
+  }
+  return minimum;
+}
 
 export function createRouter(graph: Graph, origin: Position) {
   const distances = new Float64Array(graph.n).fill(Infinity);
@@ -73,7 +89,6 @@ export function createRouter(graph: Graph, origin: Position) {
   }
 
   return {
-    arrivals: [{ ...origin, time: 0 }, ...stations],
     timeTo(destination: Position) {
       return bestArrival(destination).minutes;
     },

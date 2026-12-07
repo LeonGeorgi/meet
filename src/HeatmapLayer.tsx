@@ -3,15 +3,17 @@ import { useMap } from 'react-leaflet';
 import { heatmap } from './heatmap';
 import type { Graph, Position } from './routing';
 
-export function HeatmapLayer({ graph, origins, minimum }: { graph: Graph; origins: Position[]; minimum: number }) {
+type HeatmapLayerProps = { graph: Graph; origins: Position[]; onScaleChange: (minutes: number) => void };
+
+export function HeatmapLayer({ graph, origins, onScaleChange }: HeatmapLayerProps) {
   const map = useMap();
 
   useEffect(() => {
-    const layer = heatmap(graph, origins, minimum).addTo(map);
+    const layer = heatmap(graph, origins, onScaleChange).addTo(map);
     return () => {
       layer.remove();
     };
-  }, [map, graph, origins, minimum]);
+  }, [map, graph, origins, onScaleChange]);
 
   return null;
 }

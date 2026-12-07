@@ -1,15 +1,19 @@
 import { GridLayer } from 'leaflet';
 import type { Coords, DoneCallback } from 'leaflet';
 import type { Graph, Position } from './routing';
-import type { TileResult, WorkerRequest } from './heatmap.worker';
+import type { WorkerResult, WorkerRequest } from './heatmap.worker';
 
-export function heatmap(graph: Graph, origins: Position[], minimum: number) {
+export function heatmap(graph: Graph, origins: Position[], onScaleChange: (minutes: number) => void) {
   const worker = new Worker(new URL('./heatmap.worker.ts', import.meta.url), { type: 'module' });
   const pending = new Map<number, { tile: HTMLCanvasElement; done: DoneCallback }>();
   let nextId = 0;
-  worker.postMessage({ type: 'init', graph, origins, minimum } satisfies WorkerRequest);
+  worker.postMessage({ type: 'init', graph, origins } satisfies WorkerRequest);
 
-  worker.onmessage = ({ data }: MessageEvent<TileResult>) => {
+  worker.onmessage = ({ data }: MessageEvent<WorkerResult>) => {
+    if (data.type === 'scale') {
+      onScaleChange(data.greenUntil);
+      return;
+    }
     const { tile, done } = pending.get(data.id)!;
     pending.delete(data.id);
     if (tile.isConnected) {
@@ -33,6 +37,9 @@ export function heatmap(graph: Graph, origins: Position[], minimum: number) {
   }
 
   const layer = new TravelLayer({ opacity: 0.5, updateWhenIdle: true });
-  layer.once('remove', () => worker.terminate());
+  layer.once('remove', () => {
+    worker.onmessage = null;
+    worker.terminate();
+  });
   return layer;
 }
