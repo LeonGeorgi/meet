@@ -53,7 +53,7 @@ export function App({ graph }: { graph: Graph }) {
         <ZoomControl position="topright" />
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Bahndaten: <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html">MLIT 2025</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Railway data: <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2025.html">MLIT 2025</a>'
         />
         <MapInteraction onSelect={(position) => {
           if (adding) {
@@ -75,13 +75,13 @@ export function App({ graph }: { graph: Graph }) {
                 pathOptions={{ color: '#182934', fillColor: 'white', fillOpacity: 1, weight: 2 }} />
             </Pane>
             <Popup key={origins.length} position={destination} closeButton={false}>
-              <button className="icon-button close-destination" aria-label="Zielauswahl entfernen"
+              <button className="icon-button close-destination" aria-label="Clear meeting point"
                 onClick={(event) => {
                   event.stopPropagation();
                   setDestination(null);
                 }}>×</button>
               {minutes.map((time, index) => (
-                <div key={origins[index].id} style={{ color: personColors[origins[index].id] }}>Person {origins[index].id + 1}: {time} Min.</div>
+                <div key={origins[index].id} style={{ color: personColors[origins[index].id] }}>Person {origins[index].id + 1}: {time} min</div>
               ))}
             </Popup>
           </>
@@ -94,30 +94,32 @@ export function App({ graph }: { graph: Graph }) {
           </CircleMarker>
         ))}
       </MapContainer>
+      {(adding || origins.length > 0) && (
+        <p className="map-instruction" role="status">{adding ? `Choose starting point ${nextId + 1}` : 'Choose a meeting point'}</p>
+      )}
       <aside>
-        <button aria-pressed={adding} disabled={origins.length === personColors.length}
-          onClick={() => setAdding(!adding)}>
-          {adding ? 'Abbrechen' : `Person hinzufügen (${origins.length}/${personColors.length})`}
-        </button>
         {origins.length > 0 && (
-          <ul className="people" aria-label="Personen">
+          <ul className="people" aria-label="People">
             {origins.map((origin) => (
               <li key={origin.id}>
                 <span style={{ color: personColors[origin.id] }}>Person {origin.id + 1}</span>
-                <button className="icon-button" aria-label={`Person ${origin.id + 1} entfernen`}
+                <button className="icon-button" aria-label={`Remove person ${origin.id + 1}`}
                   onClick={() => removePerson(origin.id)}>×</button>
               </li>
             ))}
           </ul>
         )}
-        {(adding || origins.length > 0) && <p>{adding ? `Startpunkt ${nextId + 1} wählen` : 'Treffpunkt wählen'}</p>}
+        <button aria-pressed={adding} disabled={origins.length === personColors.length}
+          onClick={() => setAdding(!adding)}>
+          {adding ? 'Cancel' : `Add person (${origins.length}/${personColors.length})`}
+        </button>
         {greenUntil !== null && (
           <div>
             <div className="legend" style={{ background: `linear-gradient(to right, ${[0, 15, 30, 45, 60, 75, 90].map(color).join(', ')})` }} />
             <div className="ticks">
               {[0, 30, 60, 90].map((offset) => (
                 <span key={offset} style={{ left: `${offset / 90 * 100}%` }}>
-                  {offset === 0 ? '≤' : ''}{Math.round(greenUntil + offset)}{offset === 90 ? '+ Min.' : ''}
+                  {offset === 0 ? '≤' : ''}{Math.round(greenUntil + offset)}{offset === 90 ? '+ min' : ''}
                 </span>
               ))}
             </div>
@@ -128,10 +130,10 @@ export function App({ graph }: { graph: Graph }) {
           setDestination(null);
           setGreenUntil(null);
           setAdding(false);
-        }}>Neu wählen</button>}
+        }}>Reset</button>}
         <label className="graph-toggle">
           <input type="checkbox" checked={showGraph} onChange={(event) => setShowGraph(event.target.checked)} />
-          Bahn-Graph anzeigen
+          Show railway graph
         </label>
       </aside>
     </div>

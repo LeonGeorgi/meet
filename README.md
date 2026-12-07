@@ -1,12 +1,12 @@
 # Distance
 
-Treffpunkt-Karte für zwei Personen in Tokyo mit React, TypeScript, Leaflet und Vite. Die Reisezeiten für Bahn und Fußweg sind grobe Schätzungen.
+Find a meeting point in Tokyo with React, TypeScript, Leaflet and Vite. Rail and walking times are rough estimates.
 
 ```sh
 npm install
 npm run dev
 ```
 
-`npm run build` prüft TypeScript und erstellt den Produktionsbuild.
+`npm run build` checks TypeScript and creates a production build.
 
-`npm run data` erzeugt den bereits enthaltenen Bahn-Graphen neu. Datenquelle und Lizenz stehen in `public/NOTICE.txt`.
+`npm run data` regenerates the included railway graph. See `public/NOTICE.txt` for the data source and license.
