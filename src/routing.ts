@@ -4,7 +4,8 @@ import type { Position } from './model.ts';
 
 export type { Position } from './model.ts';
 export type TravelTime = (destination: Position) => number;
-export type Route = { minutes: number; network: Position[]; walking: Position[][] };
+export type RouteStop = Position & { name: string };
+export type Route = { minutes: number; network: Position[]; walking: Position[][]; stops: RouteStop[] };
 type Arrival = Position & { time: number };
 
 export function minimumMeetingTime(first: Arrival[], second: Arrival[]) {
@@ -25,7 +26,7 @@ export type Graph = {
   offsets: number[];
   to: number[];
   weights: number[];
-  stations: [name: string, longitude: number, latitude: number, node: number][];
+  stations: [name: string, longitude: number, latitude: number, node: number, line: string][];
 };
 
 export function createRouter(graph: Graph, origin: Position) {
@@ -54,6 +55,7 @@ export function createRouter(graph: Graph, origin: Position) {
   }
 
   const stations = graph.stations.map(([, lng, lat, node]) => ({ lat, lng, node, time: distances[node] }));
+  const stationByNode = new Map(graph.stations.map((station) => [station[3], station]));
 
   function bestArrival(destination: Position) {
     let minutes = walkingTime(origin, destination);
@@ -77,16 +79,29 @@ export function createRouter(graph: Graph, origin: Position) {
     },
     routeTo(destination: Position): Route {
       const { minutes, end } = bestArrival(destination);
-      const network: Position[] = [];
+      const nodes: number[] = [];
       for (let node = end; node !== -1; node = previous[node]) {
-        const [lat, lng] = graph.positions[node];
-        network.push({ lat, lng });
+        nodes.push(node);
       }
-      network.reverse();
+      nodes.reverse();
+      const network = nodes.map((node) => {
+        const [lat, lng] = graph.positions[node];
+        return { lat, lng };
+      });
+      const passed = nodes.flatMap((node) => {
+        const station = stationByNode.get(node);
+        return station ? [station] : [];
+      });
+      const changes = passed.filter((station, index) =>
+        index === 0 || index === passed.length - 1 || station[4] !== passed[index - 1][4],
+      );
+      const stops: RouteStop[] = changes
+        .filter((station, index) => index === 0 || station[0] !== changes[index - 1][0])
+        .map(([name, lng, lat]) => ({ name, lat, lng }));
       const walking = network.length
         ? [[origin, network[0]], [network[network.length - 1], destination]]
         : [[origin, destination]];
-      return { minutes, network, walking };
+      return { minutes, network, walking, stops };
     },
   };
 }

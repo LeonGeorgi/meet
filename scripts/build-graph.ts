@@ -90,7 +90,7 @@ for (const feature of features<StationProperties>('Station')) {
   if (!inside(center)) continue;
   const points = [...coordinates.slice(0, middle), center, ...coordinates.slice(middle)];
   const node = track(feature.properties, points)[middle]!;
-  stations.push([feature.properties.N02_005, ...center, node]);
+  stations.push([feature.properties.N02_005, ...center, node, feature.properties.N02_004 + '/' + feature.properties.N02_003]);
   const groupId = feature.properties.N02_005g;
   const group = groups.get(groupId) ?? [];
   group.push(node);
@@ -131,7 +131,7 @@ for (const node of kept) {
 const graph: Graph = {
   n: kept.length, offsets, to, weights,
   positions: kept.map((node) => [positions[node].lat, positions[node].lng]),
-  stations: stations.map(([name, lng, lat, node]) => [name, lng, lat, ids.get(node)!]),
+  stations: stations.map(([name, lng, lat, node, line]) => [name, lng, lat, ids.get(node)!, line]),
 };
 writeFileSync(new URL('../public/graph.json', import.meta.url), JSON.stringify({ source, bounds, model, ...graph }));
 console.log(graph.n + ' nodes, ' + to.length + ' directed edges, ' + stations.length + ' station entries');

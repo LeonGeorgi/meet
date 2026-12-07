@@ -32,4 +32,4 @@ a { color: inherit; }
 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .ticks span:first-child { transform: none; }
 .ticks span:last-child { transform: translateX(-100%); }
-.leaflet-tooltip { padding: 2px 7px; border: 0; box-shadow: 0 1px 8px #0002; font-size: 12px; }
+.leaflet-tooltip { padding: 2px 7px; border: 0; box-shadow: 0 1px 8px #0002; font-size: 14px; }

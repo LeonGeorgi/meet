@@ -54,7 +54,8 @@ export function App({ graph }: { graph: Graph }) {
           <>
             <Pane name="routes" style={{ zIndex: 450 }}>
               {routes.map((route, index) => (
-                <RouteLayer key={index} route={route} color={personColors[index]} weight={index === 0 ? 7 : 4} />
+                <RouteLayer key={index} route={route} color={personColors[index]}
+                  weight={index === 0 ? 7 : 4} direction={index === 0 ? 'left' : 'right'} />
               ))}
               <CircleMarker center={destination} radius={6} interactive={false}
                 pathOptions={{ color: '#182934', fillColor: 'white', fillOpacity: 1, weight: 2 }} />
