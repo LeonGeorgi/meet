@@ -5,6 +5,7 @@ export const model = {
   walkDetour: 1.38,
   accessMinutes: 36,
   transferMinutes: 2.7,
+  lineChangeMinutes: 5,
   trainMetersPerMinute: { metro: 540, suburban: 740, other: 660 },
 };
 

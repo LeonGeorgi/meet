@@ -98,10 +98,14 @@ for (const feature of features<StationProperties>('Station')) {
 }
 
 // Transfers follow the official station groups; their duration is our estimate.
+const stationLines = new Map(stations.map((station) => [station[3], station[4]]));
 for (const group of groups.values()) {
   for (let i = 0; i < group.length; i++) {
     for (let j = i + 1; j < group.length; j++) {
-      connect(group[i], group[j], walkingTime(positions[group[i]], positions[group[j]]) + model.transferMinutes);
+      const a = group[i];
+      const b = group[j];
+      const change = stationLines.get(a) === stationLines.get(b) ? 0 : model.lineChangeMinutes;
+      connect(a, b, walkingTime(positions[a], positions[b]) + model.transferMinutes + change);
     }
   }
 }
