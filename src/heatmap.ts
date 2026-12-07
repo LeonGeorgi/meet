@@ -3,11 +3,11 @@ import type { Coords, DoneCallback } from 'leaflet';
 import type { Graph, Position } from './routing';
 import type { TileResult, WorkerRequest } from './heatmap.worker';
 
-export function heatmap(graph: Graph, origins: Position[]) {
+export function heatmap(graph: Graph, origins: Position[], minimum: number) {
   const worker = new Worker(new URL('./heatmap.worker.ts', import.meta.url), { type: 'module' });
   const pending = new Map<number, { tile: HTMLCanvasElement; done: DoneCallback }>();
   let nextId = 0;
-  worker.postMessage({ type: 'init', graph, origins } satisfies WorkerRequest);
+  worker.postMessage({ type: 'init', graph, origins, minimum } satisfies WorkerRequest);
 
   worker.onmessage = ({ data }: MessageEvent<TileResult>) => {
     const { tile, done } = pending.get(data.id)!;

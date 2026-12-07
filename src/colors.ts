@@ -1,6 +1,6 @@
-export function color(minutes: number) {
-  const time = Math.min(minutes, 120);
-  const hue = time <= 60 ? 180 - 3 * time : -1.5 * (time - 60);
-  const lightness = 48 - Math.max(0, time - 60) / 3;
+export function color(extraMinutes: number) {
+  const time = Math.max(0, Math.min(extraMinutes, 60));
+  const hue = time <= 30 ? 120 - 4 * time : -3 * (time - 30);
+  const lightness = 48 - Math.max(0, time - 30) * 2 / 3;
   return `hsl(${hue} 75% ${lightness}%)`;
 }
