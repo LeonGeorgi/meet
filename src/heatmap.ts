@@ -3,8 +3,6 @@ import type { Coords, DoneCallback } from 'leaflet';
 import type { Graph, Position } from './routing';
 import type { TileResult, WorkerRequest } from './heatmap.worker';
 
-export { color } from './colors';
-
 export function heatmap(graph: Graph, origins: Position[]) {
   const worker = new Worker(new URL('./heatmap.worker.ts', import.meta.url), { type: 'module' });
   const pending = new Map<number, { tile: HTMLCanvasElement; done: DoneCallback }>();

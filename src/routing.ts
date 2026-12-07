@@ -7,6 +7,7 @@ export type TravelTime = (destination: Position) => number;
 
 export type Graph = {
   n: number;
+  positions: [latitude: number, longitude: number][];
   offsets: number[];
   to: number[];
   weights: number[];

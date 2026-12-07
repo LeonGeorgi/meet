@@ -130,6 +130,7 @@ for (const node of kept) {
 }
 const graph: Graph = {
   n: kept.length, offsets, to, weights,
+  positions: kept.map((node) => [positions[node].lat, positions[node].lng]),
   stations: stations.map(([name, lng, lat, node]) => [name, lng, lat, ids.get(node)!]),
 };
 writeFileSync(new URL('../public/graph.json', import.meta.url), JSON.stringify({ source, bounds, model, ...graph }));
